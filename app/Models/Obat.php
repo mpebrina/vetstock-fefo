@@ -73,9 +73,10 @@ class Obat extends Model
     {
         return $this->hasMany(StokObat::class, 'obat_id')
             ->where('jumlah', '>', 0)
-            ->where('tanggal_expired', '>', now()->toDateString())
+            ->whereDate('tanggal_expired', '>', now()->toDateString())
             ->orderBy('tanggal_expired', 'asc')
             ->orderBy('tanggal_masuk', 'asc')
+            ->orderBy('created_at', 'asc')
             ->orderBy('id', 'asc');
     }
 

@@ -164,8 +164,8 @@
                     <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">Mutasi Stok Terbaru</h2>
                     <p class="mt-0.5 text-[12px] text-[#64748B] sm:text-[12.5px]">Transaksi masuk dan keluar terakhir</p>
                 </div>
-                <a href="{{ route('stok.index') }}" class="shrink-0 text-[12.5px] font-medium text-[#6D28D9] hover:underline">
-                    Lihat stok
+                <a href="{{ route('mutasi.index') }}" class="shrink-0 text-[12.5px] font-medium text-[#6D28D9] hover:underline">
+                    Lihat semua
                 </a>
             </div>
 

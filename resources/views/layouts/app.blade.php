@@ -239,6 +239,31 @@
                                 <span class="truncate group-data-[collapsed=true]/sidebar:lg:hidden">Stok Obat</span>
                             </a>
                         </li>
+                        <li>
+                            <a
+                                href="{{ route('mutasi.index') }}"
+                                title="Riwayat Mutasi"
+                                @class([
+                                    'flex items-center gap-3 rounded-full border px-3.5 py-2.5 text-[13.5px] transition-colors group-data-[collapsed=true]/sidebar:lg:mx-auto group-data-[collapsed=true]/sidebar:lg:h-10 group-data-[collapsed=true]/sidebar:lg:w-10 group-data-[collapsed=true]/sidebar:lg:justify-center group-data-[collapsed=true]/sidebar:lg:px-0',
+                                    'border-[#DDD6FE] bg-[#F5F3FF] font-medium text-[#6D28D9] group-data-[collapsed=true]/sidebar:lg:border-[#6D28D9] group-data-[collapsed=true]/sidebar:lg:bg-[#6D28D9] group-data-[collapsed=true]/sidebar:lg:text-white' => request()->routeIs('mutasi.*'),
+                                    'border-transparent font-normal text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F172A] group-data-[collapsed=true]/sidebar:lg:hover:bg-[#F5F3FF] group-data-[collapsed=true]/sidebar:lg:hover:text-[#6D28D9]' => ! request()->routeIs('mutasi.*'),
+                                ])
+                            >
+                                <svg
+                                    @class([
+                                        'h-4.5 w-4.5 shrink-0',
+                                        'text-[#6D28D9] group-data-[collapsed=true]/sidebar:lg:text-white' => request()->routeIs('mutasi.*'),
+                                        'text-[#64748B]' => ! request()->routeIs('mutasi.*'),
+                                    ])
+                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                                >
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                    <path d="M3 3v5h5" />
+                                    <path d="M12 7v5l4 2" />
+                                </svg>
+                                <span class="truncate group-data-[collapsed=true]/sidebar:lg:hidden">Riwayat Mutasi</span>
+                            </a>
+                        </li>
                     </ul>
                 </div>
 

@@ -5,6 +5,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KategoriObatController;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\SatuanObatController;
+use App\Http\Controllers\StokMutasiController;
+use App\Http\Controllers\StokObatController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -30,11 +32,16 @@ Route::middleware(['auth', 'active'])->group(function (): void {
     Route::resource('kategori', KategoriObatController::class);
     Route::resource('satuan', SatuanObatController::class);
 
-    Route::get('/stok', fn (): View => view('pages.placeholder', [
-        'title' => 'Stok Obat',
-        'section' => 'Persediaan',
-        'description' => 'Halaman pencatatan stok masuk dan obat keluar berbasis algoritma FEFO akan ditampilkan di sini.',
-    ]))->name('stok.index');
+    Route::prefix('stok')->name('stok.')->group(function (): void {
+        Route::get('/', [StokObatController::class, 'index'])->name('index');
+        Route::get('/masuk', [StokObatController::class, 'createMasuk'])->name('masuk.create');
+        Route::post('/masuk', [StokObatController::class, 'storeMasuk'])->name('masuk.store');
+        Route::get('/keluar', [StokObatController::class, 'createKeluar'])->name('keluar.create');
+        Route::post('/keluar', [StokObatController::class, 'storeKeluar'])->name('keluar.store');
+        Route::get('/preview-fefo', [StokObatController::class, 'previewFefo'])->name('preview-fefo');
+    });
+
+    Route::get('/mutasi', [StokMutasiController::class, 'index'])->name('mutasi.index');
 
     Route::get('/monitoring', fn (): View => view('pages.placeholder', [
         'title' => 'Monitoring Kedaluwarsa',

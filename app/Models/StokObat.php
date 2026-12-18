@@ -84,6 +84,7 @@ class StokObat extends Model
     {
         $query->orderBy('tanggal_expired', 'asc')
             ->orderBy('tanggal_masuk', 'asc')
+            ->orderBy('created_at', 'asc')
             ->orderBy('id', 'asc');
     }
 
