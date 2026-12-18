@@ -30,7 +30,7 @@ class Obat extends Model
     {
         return [
             'harga' => 'decimal:0',
-            'stok_minimum' => 'integer',
+            'stok_minimum' => 'float',
         ];
     }
 
@@ -93,32 +93,32 @@ class Obat extends Model
     /**
      * Total jumlah stok layak pakai (belum kedaluwarsa).
      *
-     * @return Attribute<int, never>
+     * @return Attribute<float, never>
      */
     protected function totalStokLayak(): Attribute
     {
-        return Attribute::get(function (): int {
+        return Attribute::get(function (): float {
             if ($this->relationLoaded('stokLayakPakai')) {
-                return (int) $this->stokLayakPakai->sum('jumlah');
+                return round((float) $this->stokLayakPakai->sum('jumlah'), 2);
             }
 
-            return (int) $this->stokLayakPakai()->sum('jumlah');
+            return round((float) $this->stokLayakPakai()->sum('jumlah'), 2);
         });
     }
 
     /**
      * Total jumlah seluruh stok aktif (termasuk batch expired yang masih bersaldo).
      *
-     * @return Attribute<int, never>
+     * @return Attribute<float, never>
      */
     protected function totalStokAktif(): Attribute
     {
-        return Attribute::get(function (): int {
+        return Attribute::get(function (): float {
             if ($this->relationLoaded('stokObat')) {
-                return (int) $this->stokObat->where('jumlah', '>', 0)->sum('jumlah');
+                return round((float) $this->stokObat->where('jumlah', '>', 0)->sum('jumlah'), 2);
             }
 
-            return (int) $this->stokObat()->where('jumlah', '>', 0)->sum('jumlah');
+            return round((float) $this->stokObat()->where('jumlah', '>', 0)->sum('jumlah'), 2);
         });
     }
 }

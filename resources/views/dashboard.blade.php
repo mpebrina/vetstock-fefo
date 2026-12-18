@@ -17,9 +17,6 @@
             <h1 class="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
                 Selamat Datang, {{ auth()->user()->name }}
             </h1>
-            <p class="mt-1 text-[13px] text-[#64748B] sm:text-[13.5px]">
-                Ringkasan persediaan obat hewan dan pemantauan kedaluwarsa berbasis algoritma FEFO.
-            </p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0 sm:items-center">
@@ -77,7 +74,7 @@
                     </svg>
                 </span>
             </div>
-            <p class="mt-2.5 text-2xl font-semibold tracking-tight text-[#0F172A] sm:mt-3 sm:text-3xl">{{ number_format($totalStokTersedia, 0, ',', '.') }}</p>
+            <p class="mt-2.5 text-2xl font-semibold tracking-tight text-[#0F172A] sm:mt-3 sm:text-3xl">@qty($totalStokTersedia)</p>
             <p class="mt-1 text-[11px] text-[#64748B] sm:mt-1.5 sm:text-[12px]">Unit layak pakai</p>
         </a>
 
@@ -93,7 +90,7 @@
                 </span>
             </div>
             <p class="mt-2.5 text-2xl font-semibold tracking-tight text-[#0F172A] sm:mt-3 sm:text-3xl">{{ number_format($batchWarningCount, 0, ',', '.') }}</p>
-            <p class="mt-1 text-[11px] text-[#64748B] sm:mt-1.5 sm:text-[12px]">{{ number_format($batchWarningQty, 0, ',', '.') }} unit segera exp</p>
+            <p class="mt-1 text-[11px] text-[#64748B] sm:mt-1.5 sm:text-[12px]">@qty($batchWarningQty) unit segera exp</p>
         </a>
 
         {{-- 4. Batch Expired --}}
@@ -110,7 +107,7 @@
             </div>
             <p class="mt-2.5 text-2xl font-semibold tracking-tight text-[#0F172A] sm:mt-3 sm:text-3xl">{{ number_format($batchExpiredCount, 0, ',', '.') }}</p>
             <p class="mt-1 text-[11px] text-[#64748B] sm:mt-1.5 sm:text-[12px]">
-                {{ number_format($totalStokExpired, 0, ',', '.') }} unit exp &middot; {{ $notifikasiCount ?? 0 }} Peringatan Kedaluwarsa
+                @qty($totalStokExpired) unit exp &middot; {{ $notifikasiCount ?? 0 }} Peringatan Kedaluwarsa
             </p>
         </a>
     </div>
@@ -120,19 +117,16 @@
         {{-- Grafik Batang Stok Masuk & Keluar --}}
         <div class="flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:rounded-3xl sm:p-6 xl:col-span-7">
             <div class="mb-4 flex flex-col gap-2.5 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">Statistik Stok Masuk &amp; Keluar</h2>
-                    <p class="mt-0.5 text-[12px] text-[#64748B] sm:text-[12.5px]">Pergerakan mutasi obat selama 6 bulan terakhir</p>
-                </div>
+                <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">Statistik Stok Masuk &amp; Keluar (6 Bulan)</h2>
 
                 <div class="flex flex-wrap items-center gap-3 text-[12px] text-[#475569] sm:gap-4">
                     <span class="inline-flex items-center gap-1.5">
                         <span class="h-2.5 w-2.5 rounded-full bg-[#6D28D9]"></span>
-                        Masuk ({{ number_format($totalMutasiMasuk, 0, ',', '.') }})
+                        Masuk (@qty($totalMutasiMasuk))
                     </span>
                     <span class="inline-flex items-center gap-1.5">
                         <span class="h-2.5 w-2.5 rounded-full bg-[#CBD5E1]"></span>
-                        Keluar ({{ number_format($totalMutasiKeluar, 0, ',', '.') }})
+                        Keluar (@qty($totalMutasiKeluar))
                     </span>
                 </div>
             </div>
@@ -141,61 +135,57 @@
                 <canvas id="stokMovementChart" aria-label="Grafik batang stok masuk dan keluar"></canvas>
             </div>
 
-            <div class="mt-4 grid grid-cols-3 gap-2 border-t border-[#E2E8F0] pt-4">
-                <div class="rounded-xl bg-[#F8FAFC] px-3 py-2">
+            <div class="mt-4 grid grid-cols-3 divide-x divide-[#E2E8F0] border-t border-[#E2E8F0] pt-4">
+                <div class="pr-3">
                     <p class="text-[11px] text-[#64748B]">Total Masuk</p>
-                    <p class="mt-0.5 text-[14px] font-semibold text-[#6D28D9]">+{{ number_format($totalMutasiMasuk, 0, ',', '.') }}</p>
+                    <p class="mt-0.5 text-[14px] font-semibold text-[#5B21B6]">+@qty($totalMutasiMasuk)</p>
                 </div>
-                <div class="rounded-xl bg-[#F8FAFC] px-3 py-2">
+                <div class="px-3">
                     <p class="text-[11px] text-[#64748B]">Total Keluar</p>
-                    <p class="mt-0.5 text-[14px] font-semibold text-[#334155]">-{{ number_format($totalMutasiKeluar, 0, ',', '.') }}</p>
+                    <p class="mt-0.5 text-[14px] font-semibold text-[#334155]">-@qty($totalMutasiKeluar)</p>
                 </div>
-                <div class="rounded-xl bg-[#F8FAFC] px-3 py-2">
+                <div class="pl-3">
                     <p class="text-[11px] text-[#64748B]">Selisih Bersih</p>
-                    <p class="mt-0.5 text-[14px] font-semibold text-[#0F172A]">{{ number_format($totalMutasiMasuk - $totalMutasiKeluar, 0, ',', '.') }}</p>
+                    <p class="mt-0.5 text-[14px] font-semibold text-[#0F172A]">@qty($totalMutasiMasuk - $totalMutasiKeluar)</p>
                 </div>
             </div>
         </div>
 
-        {{-- Mutasi Stok Terbaru --}}
+        {{-- Mutasi Stok Terbaru (Flat Divided List, No Nested Cards) --}}
         <div class="flex flex-col rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:rounded-3xl sm:p-6 xl:col-span-5">
-            <div class="mb-4 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">Mutasi Stok Terbaru</h2>
-                    <p class="mt-0.5 text-[12px] text-[#64748B] sm:text-[12.5px]">Transaksi masuk dan keluar terakhir</p>
-                </div>
+            <div class="mb-3 flex items-center justify-between gap-2">
+                <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">Mutasi Stok Terbaru</h2>
                 <a href="{{ route('mutasi.index') }}" class="shrink-0 text-[12.5px] font-medium text-[#6D28D9] hover:underline">
                     Lihat semua
                 </a>
             </div>
 
             @if ($recentMutasi->isEmpty())
-                <div class="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-10 text-center">
-                    <p class="text-[13.5px] font-medium text-[#334155]">Belum ada mutasi stok</p>
-                    <p class="mt-1 text-[12px] text-[#64748B]">Transaksi obat masuk atau keluar akan muncul di sini.</p>
+                <div class="flex flex-1 flex-col items-center justify-center py-10 text-center">
+                    <p class="text-[13px] text-[#64748B]">Belum ada mutasi stok.</p>
                 </div>
             @else
-                <div class="space-y-2.5">
+                <div class="divide-y divide-[#E2E8F0]">
                     @foreach ($recentMutasi as $mutasi)
                         @php
                             $isMasuk = $mutasi->tipe === 'masuk';
                         @endphp
-                        <div class="flex items-center justify-between gap-2.5 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 sm:px-3.5">
-                            <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <div class="flex items-center justify-between gap-2.5 py-2.5 first:pt-1 last:pb-0">
+                            <div class="flex min-w-0 items-center gap-2.5">
                                 <span
                                     @class([
-                                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border bg-white',
-                                        'border-emerald-200 text-emerald-600' => $isMasuk,
-                                        'border-[#DDD6FE] text-[#6D28D9]' => ! $isMasuk,
+                                        'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border',
+                                        'border-emerald-200 bg-emerald-50 text-emerald-700' => $isMasuk,
+                                        'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]' => ! $isMasuk,
                                     ])
                                 >
                                     @if ($isMasuk)
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M12 5v14" />
                                             <path d="m19 12-7 7-7-7" />
                                         </svg>
                                     @else
-                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="m5 12 7-7 7 7" />
                                             <path d="M12 19V5" />
                                         </svg>
@@ -216,10 +206,10 @@
                                     @class([
                                         'inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold',
                                         'border-emerald-200 bg-emerald-50 text-emerald-700' => $isMasuk,
-                                        'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]' => ! $isMasuk,
+                                        'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]' => ! $isMasuk,
                                     ])
                                 >
-                                    {{ $isMasuk ? '+' : '-' }}{{ number_format($mutasi->jumlah, 0, ',', '.') }} {{ $mutasi->obat?->satuan?->nama }}
+                                    {{ $isMasuk ? '+' : '-' }}@qty($mutasi->jumlah) {{ $mutasi->obat?->satuan?->nama }}
                                 </span>
                                 <p class="mt-0.5 text-[10.5px] text-[#94A3B8]">
                                     {{ $mutasi->tanggal->format('d M Y') }}
@@ -234,15 +224,10 @@
 
     {{-- Tabel Peringatan Dini (Early Warning — Prioritas FEFO) --}}
     <div class="rounded-2xl border border-[#E2E8F0] bg-white sm:rounded-3xl">
-        <div class="flex flex-col gap-3 border-b border-[#E2E8F0] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-5">
-            <div>
-                <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">
-                    Peringatan Dini Kedaluwarsa (Prioritas FEFO)
-                </h2>
-                <p class="mt-0.5 text-[12px] text-[#64748B] sm:text-[12.5px]">
-                    Batch aktif terurut dari kedaluwarsa terdekat dan tanggal masuk terawal
-                </p>
-            </div>
+        <div class="flex flex-col gap-3 border-b border-[#E2E8F0] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <h2 class="text-[15px] font-semibold tracking-tight text-[#0F172A] sm:text-[15.5px]">
+                Peringatan Dini Kedaluwarsa (Prioritas FEFO)
+            </h2>
 
             <a
                 href="{{ route('monitoring.index') }}"
@@ -304,7 +289,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="text-[10.5px] text-[#64748B]">Stok</p>
-                                <p class="font-semibold text-[#0F172A]">{{ number_format($batch->jumlah, 0, ',', '.') }} {{ $batch->obat->satuan?->nama }}</p>
+                                <p class="font-semibold text-[#0F172A]">@qty($batch->jumlah) {{ $batch->obat->satuan?->nama }}</p>
                             </div>
                             <div>
                                 <p class="text-[10.5px] text-[#64748B]">Tanggal Expired</p>
@@ -377,7 +362,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 text-right font-medium text-[#0F172A]">
-                                    {{ number_format($batch->jumlah, 0, ',', '.') }}
+                                    @qty($batch->jumlah)
                                     <span class="font-normal text-[#64748B]">{{ $batch->obat->satuan?->nama }}</span>
                                 </td>
                                 <td class="px-6 py-3.5 text-center">

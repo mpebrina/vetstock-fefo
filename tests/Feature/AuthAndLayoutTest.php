@@ -232,9 +232,10 @@ class AuthAndLayoutTest extends TestCase
             ->assertViewHas('notifExpiredCount', 2)
             ->assertViewHas('notifWarningCount', 2)
             ->assertViewHas('notifikasiCount', 4)
-            ->assertSee('data-testid="header-notif-badge"', false)
+            ->assertViewHas('unreadNotifikasiCount', 4)
             ->assertSee('data-testid="sidebar-notif-badge"', false)
-            ->assertSee('Notifikasi Kedaluwarsa: 2 Expired, 2 Hampir Kedaluwarsa', false)
+            ->assertSee('data-testid="activity-bell-badge"', false)
+            ->assertSee('Aktivitas Real-Time')
             ->assertSee('4 Peringatan Kedaluwarsa');
     }
 }

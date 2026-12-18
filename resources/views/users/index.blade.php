@@ -1,0 +1,268 @@
+@extends('layouts.app')
+
+@section('title', 'Manajemen User')
+
+@section('breadcrumb')
+    <svg class="h-3.5 w-3.5 shrink-0 text-[#CBD5E1]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+    </svg>
+    <span class="hidden sm:inline">Manager</span>
+    <svg class="hidden h-3.5 w-3.5 shrink-0 text-[#CBD5E1] sm:inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+    </svg>
+    <span class="truncate font-medium text-[#334155]">Manajemen User</span>
+@endsection
+
+@section('content')
+    <div class="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">Manajemen User</h1>
+        </div>
+        <a
+            href="{{ route('users.create') }}"
+            class="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#6D28D9] px-4 py-2.5 text-[13px] font-medium text-white transition-colors hover:bg-[#5B21B6] sm:w-auto sm:py-2"
+        >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="M12 5v14" />
+            </svg>
+            <span>Tambah User</span>
+        </a>
+    </div>
+
+    <div class="rounded-2xl border border-[#E2E8F0] bg-white sm:rounded-3xl">
+        {{-- Search & Filter --}}
+        <div class="border-b border-[#E2E8F0] p-4 sm:px-6">
+            <form method="GET" action="{{ route('users.index') }}" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+                <div class="relative sm:col-span-2 lg:min-w-[240px] lg:max-w-xs lg:flex-1">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#94A3B8]">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                    </div>
+                    <input
+                        type="text"
+                        name="search"
+                        value="{{ $search }}"
+                        placeholder="Cari nama atau email..."
+                        class="block w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] py-2 pr-4 pl-10 text-[13px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#6D28D9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15"
+                    >
+                </div>
+
+                <select
+                    name="role"
+                    aria-label="Filter Role"
+                    class="w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px] text-[#334155] focus:border-[#6D28D9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 lg:w-auto"
+                >
+                    <option value="">Semua Role</option>
+                    <option value="manager" @selected($role === 'manager')>Manager</option>
+                    <option value="staff_admin" @selected($role === 'staff_admin')>Staff Admin</option>
+                </select>
+
+                <select
+                    name="status"
+                    aria-label="Filter Status"
+                    class="w-full rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[13px] text-[#334155] focus:border-[#6D28D9] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6D28D9]/15 lg:w-auto"
+                >
+                    <option value="">Semua Status</option>
+                    <option value="aktif" @selected($status === 'aktif')>Aktif</option>
+                    <option value="nonaktif" @selected($status === 'nonaktif')>Nonaktif</option>
+                </select>
+
+                <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1">
+                    <button
+                        type="submit"
+                        class="inline-flex flex-1 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-[13px] font-medium text-[#334155] hover:border-[#DDD6FE] hover:bg-[#F5F3FF] hover:text-[#6D28D9] lg:flex-none"
+                    >
+                        Terapkan
+                    </button>
+                    @if ($search !== '' || $role !== '' || $status !== '')
+                        <a href="{{ route('users.index') }}" class="rounded-full px-3 py-2 text-[12.5px] font-medium text-[#64748B] hover:text-[#0F172A]">Reset</a>
+                    @endif
+                </div>
+            </form>
+        </div>
+
+        @if ($users->isEmpty())
+            <div class="px-6 py-12 text-center">
+                <p class="text-[14px] font-medium text-[#334155]">Data pengguna tidak ditemukan</p>
+            </div>
+        @else
+            {{-- Mobile Cards (< md) --}}
+            <div class="divide-y divide-[#E2E8F0] md:hidden">
+                @foreach ($users as $userItem)
+                    @php $isSelf = $userItem->id === auth()->id(); @endphp
+                    <div class="space-y-2.5 p-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="truncate text-[14px] font-semibold text-[#0F172A]">
+                                    {{ $userItem->name }}
+                                    @if ($isSelf)
+                                        <span class="ml-1 text-[11px] font-normal text-[#6D28D9]">(Anda)</span>
+                                    @endif
+                                </p>
+                                <p class="truncate text-[12px] text-[#64748B]">{{ $userItem->email }}</p>
+                            </div>
+                            <span
+                                @class([
+                                    'inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                                    'border-emerald-200 bg-emerald-50 text-emerald-700' => $userItem->is_active,
+                                    'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]' => ! $userItem->is_active,
+                                ])
+                            >
+                                {{ $userItem->is_active ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[12px]">
+                            <span
+                                @class([
+                                    'inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-medium',
+                                    'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]' => $userItem->isManager(),
+                                    'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]' => ! $userItem->isManager(),
+                                ])
+                            >
+                                {{ $userItem->isManager() ? 'Manager' : 'Staff Admin' }}
+                            </span>
+                            <span class="text-[#94A3B8]">Dibuat {{ $userItem->created_at?->format('d M Y') }}</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                            <a href="{{ route('users.edit', $userItem) }}" class="rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#475569] hover:border-[#DDD6FE] hover:text-[#6D28D9]">Edit</a>
+                            <a href="{{ route('users.reset-password.form', $userItem) }}" class="rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-[12px] font-medium text-[#475569] hover:border-[#DDD6FE] hover:text-[#6D28D9]">Reset Password</a>
+                            @if (! $isSelf)
+                                <form method="POST" action="{{ route('users.destroy', $userItem) }}" onsubmit="return confirm('Hapus akun {{ addslashes($userItem->name) }}?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="cursor-pointer rounded-full border border-[#E2E8F0] bg-white px-3 py-1.5 text-[12px] font-medium text-red-600 hover:border-red-200 hover:bg-red-50">Hapus</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Desktop Table (>= md) --}}
+            <div class="hidden overflow-x-auto md:block">
+                <table class="w-full min-w-[740px] text-left text-[13px]">
+                    <thead>
+                        <tr class="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11.5px] font-semibold tracking-wide text-[#64748B] uppercase">
+                            <th class="px-6 py-3">Pengguna</th>
+                            <th class="px-4 py-3">Role</th>
+                            <th class="px-4 py-3 text-center">Status</th>
+                            <th class="px-4 py-3">Tanggal Dibuat</th>
+                            <th class="px-6 py-3 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#E2E8F0]">
+                        @foreach ($users as $userItem)
+                            @php $isSelf = $userItem->id === auth()->id(); @endphp
+                            <tr class="transition-colors hover:bg-[#F8FAFC]/80">
+                                <td class="px-6 py-3.5">
+                                    <p class="font-medium text-[#0F172A]">
+                                        {{ $userItem->name }}
+                                        @if ($isSelf)
+                                            <span class="ml-1 rounded-full bg-[#F5F3FF] px-2 py-0.5 text-[10.5px] font-medium text-[#6D28D9]">Anda</span>
+                                        @endif
+                                    </p>
+                                    <p class="text-[12px] text-[#64748B]">{{ $userItem->email }}</p>
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    <span
+                                        @class([
+                                            'inline-flex rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium',
+                                            'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]' => $userItem->isManager(),
+                                            'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]' => ! $userItem->isManager(),
+                                        ])
+                                    >
+                                        {{ $userItem->isManager() ? 'Manager' : 'Staff Admin' }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3.5 text-center">
+                                    <span
+                                        @class([
+                                            'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium',
+                                            'border-emerald-200 bg-emerald-50 text-emerald-700' => $userItem->is_active,
+                                            'border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]' => ! $userItem->is_active,
+                                        ])
+                                    >
+                                        <span class="h-1.5 w-1.5 rounded-full {{ $userItem->is_active ? 'bg-emerald-500' : 'bg-[#94A3B8]' }}"></span>
+                                        {{ $userItem->is_active ? 'Aktif' : 'Nonaktif' }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3.5 text-[#475569]">
+                                    {{ $userItem->created_at?->format('d M Y') }}
+                                </td>
+                                <td class="px-6 py-3.5">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a
+                                            href="{{ route('users.edit', $userItem) }}"
+                                            title="Edit User"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#DDD6FE] hover:bg-[#F5F3FF] hover:text-[#6D28D9]"
+                                        >
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+                                            </svg>
+                                        </a>
+
+                                        <a
+                                            href="{{ route('users.reset-password.form', $userItem) }}"
+                                            title="Reset Password"
+                                            class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#DDD6FE] hover:bg-[#F5F3FF] hover:text-[#6D28D9]"
+                                        >
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+                                                <path d="m21 2-9.6 9.6" />
+                                                <circle cx="7.5" cy="15.5" r="5.5" />
+                                            </svg>
+                                        </a>
+
+                                        @if ($isSelf)
+                                            <span
+                                                title="Tidak dapat menghapus akun sendiri"
+                                                class="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] text-[#CBD5E1]"
+                                            >
+                                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18" />
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                </svg>
+                                            </span>
+                                        @else
+                                            <form
+                                                method="POST"
+                                                action="{{ route('users.destroy', $userItem) }}"
+                                                onsubmit="return confirm('Hapus akun {{ addslashes($userItem->name) }}?');"
+                                            >
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    type="submit"
+                                                    title="Hapus User"
+                                                    class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                                                >
+                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="M3 6h18" />
+                                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($users->hasPages())
+                <div class="border-t border-[#E2E8F0] px-4 py-4 sm:px-6">
+                    {{ $users->links() }}
+                </div>
+            @endif
+        @endif
+    </div>
+@endsection

@@ -3,14 +3,17 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KategoriObatController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\MonitoringController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ObatController;
 use App\Http\Controllers\SatuanObatController;
 use App\Http\Controllers\StokMutasiController;
 use App\Http\Controllers\StokObatController;
+use App\Http\Controllers\UserController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Illuminate\View\View;
 
 Route::get('/', function (): RedirectResponse {
     return Auth::check()
@@ -38,34 +41,30 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('/masuk', [StokObatController::class, 'storeMasuk'])->name('masuk.store');
         Route::get('/keluar', [StokObatController::class, 'createKeluar'])->name('keluar.create');
         Route::post('/keluar', [StokObatController::class, 'storeKeluar'])->name('keluar.store');
+        Route::post('/keluar-racikan', [StokObatController::class, 'storeKeluarRacikan'])->name('keluar.racikan.store');
         Route::get('/preview-fefo', [StokObatController::class, 'previewFefo'])->name('preview-fefo');
+        Route::post('/preview-racikan-fefo', [StokObatController::class, 'previewRacikanFefo'])->name('preview-racikan-fefo');
     });
 
     Route::get('/mutasi', [StokMutasiController::class, 'index'])->name('mutasi.index');
-
-    Route::get('/monitoring', fn (): View => view('pages.placeholder', [
-        'title' => 'Monitoring Kedaluwarsa',
-        'section' => 'Monitoring',
-        'description' => 'Halaman pemantauan status kedaluwarsa batch obat (Expired, Warning, Aman) akan ditampilkan di sini.',
-    ]))->name('monitoring.index');
-
-    Route::get('/notifikasi', fn (): View => view('pages.placeholder', [
-        'title' => 'Notifikasi Kedaluwarsa',
-        'section' => 'Monitoring',
-        'description' => 'Daftar peringatan batch obat berstatus Expired dan Hampir Kedaluwarsa (<= 30 hari) akan ditampilkan di sini.',
-    ]))->name('notifikasi.index');
+    Route::get('/aktivitas-terbaru', [StokMutasiController::class, 'aktivitasTerbaru'])->name('aktivitas.terbaru');
+    Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
+    Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('/notifikasi/mark-read', [NotifikasiController::class, 'markAllRead'])->name('notifikasi.mark-read');
 
     Route::middleware('manager')->group(function (): void {
-        Route::get('/users', fn (): View => view('pages.placeholder', [
-            'title' => 'Manajemen User',
-            'section' => 'Manager',
-            'description' => 'Halaman pengelolaan akun Manager dan Staff Admin akan ditampilkan di sini.',
-        ]))->name('users.index');
+        Route::resource('users', UserController::class)->except(['show']);
+        Route::get('/users/{user}/reset-password', [UserController::class, 'resetPasswordForm'])->name('users.reset-password.form');
+        Route::patch('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
-        Route::get('/laporan', fn (): View => view('pages.placeholder', [
-            'title' => 'Laporan Sistem',
-            'section' => 'Manager',
-            'description' => 'Halaman laporan data obat, mutasi stok, dan monitoring kedaluwarsa akan ditampilkan di sini.',
-        ]))->name('laporan.index');
+        Route::prefix('laporan')->name('laporan.')->group(function (): void {
+            Route::get('/', [LaporanController::class, 'index'])->name('index');
+            Route::get('/obat', [LaporanController::class, 'obat'])->name('obat');
+            Route::get('/obat/cetak', [LaporanController::class, 'cetakObat'])->name('obat.cetak');
+            Route::get('/stok', [LaporanController::class, 'stok'])->name('stok');
+            Route::get('/stok/cetak', [LaporanController::class, 'cetakStok'])->name('stok.cetak');
+            Route::get('/mutasi', [LaporanController::class, 'mutasi'])->name('mutasi');
+            Route::get('/mutasi/cetak', [LaporanController::class, 'cetakMutasi'])->name('mutasi.cetak');
+        });
     });
 });

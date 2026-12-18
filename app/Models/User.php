@@ -43,6 +43,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Daftar catatan notifikasi kedaluwarsa yang sudah dibaca user ini.
+     *
+     * @return HasMany<NotificationRead, $this>
+     */
+    public function notificationReads(): HasMany
+    {
+        return $this->hasMany(NotificationRead::class, 'user_id');
+    }
+
+    /**
      * Cek apakah user memiliki role manager.
      */
     public function isManager(): bool

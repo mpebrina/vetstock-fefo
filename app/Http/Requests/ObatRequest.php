@@ -38,7 +38,7 @@ class ObatRequest extends FormRequest
             'satuan_id' => ['required', 'integer', 'exists:satuan_obat,id'],
             'deskripsi' => ['nullable', 'string', 'max:1000'],
             'harga' => ['required', 'numeric', 'min:0', 'max:9999999999'],
-            'stok_minimum' => ['required', 'integer', 'min:0'],
+            'stok_minimum' => ['required', 'numeric', 'min:0'],
         ];
     }
 
@@ -64,7 +64,7 @@ class ObatRequest extends FormRequest
             'harga.numeric' => 'Harga obat harus berupa angka.',
             'harga.min' => 'Harga obat tidak boleh negatif.',
             'stok_minimum.required' => 'Stok minimum wajib diisi.',
-            'stok_minimum.integer' => 'Stok minimum harus berupa bilangan bulat.',
+            'stok_minimum.numeric' => 'Stok minimum harus berupa angka.',
             'stok_minimum.min' => 'Stok minimum tidak boleh negatif.',
         ];
     }

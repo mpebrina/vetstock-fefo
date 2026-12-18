@@ -17,7 +17,6 @@
     <div class="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">Kategori Obat</h1>
-            <p class="mt-1 text-[13px] text-[#64748B] sm:text-[13.5px]">Kelola pengelompokan jenis obat hewan untuk memudahkan pencarian dan pelaporan.</p>
         </div>
         <a
             href="{{ route('kategori.create') }}"

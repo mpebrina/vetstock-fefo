@@ -15,9 +15,8 @@
 
 @section('content')
     <div class="mx-auto max-w-3xl">
-        <div class="mb-5 sm:mb-6">
+        <div class="mb-5">
             <h1 class="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">Catat Stok Masuk</h1>
-            <p class="mt-1 text-[13px] text-[#64748B] sm:text-[13.5px]">Tambahkan batch obat baru ke gudang dan catat otomatis sebagai mutasi masuk.</p>
         </div>
 
         <div class="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:rounded-3xl sm:p-8">
@@ -44,7 +43,7 @@
                                 value="{{ $obat->id }}"
                                 @selected((string) old('obat_id', $selectedObatId) === (string) $obat->id)
                             >
-                                {{ $obat->kode_obat }} — {{ $obat->nama_obat }} (Stok layak: {{ (int) ($obat->stok_layak_sum ?? 0) }} {{ $obat->satuan?->nama }})
+                                {{ $obat->kode_obat }} — {{ $obat->nama_obat }} (Stok layak: @qty($obat->stok_layak_sum ?? 0) {{ $obat->satuan?->nama }})
                             </option>
                         @endforeach
                     </select>
@@ -84,11 +83,11 @@
                             id="jumlah"
                             name="jumlah"
                             type="number"
-                            min="1"
-                            step="1"
+                            min="0.01"
+                            step="0.01"
                             value="{{ old('jumlah') }}"
                             required
-                            placeholder="Masukkan jumlah unit"
+                            placeholder="Contoh: 10 atau 2.5"
                             @class([
                                 'block w-full rounded-xl border px-3.5 py-2.5 text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:bg-white focus:outline-none focus:ring-2',
                                 'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15' => $errors->has('jumlah'),

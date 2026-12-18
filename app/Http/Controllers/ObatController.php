@@ -91,13 +91,13 @@ class ObatController extends Controller
             ->urutanFefo()
             ->get();
 
-        $totalStokLayak = (int) $batches
+        $totalStokLayak = round((float) $batches
             ->filter(fn ($batch): bool => $batch->jumlah > 0 && $batch->sisa_hari > 0)
-            ->sum('jumlah');
+            ->sum('jumlah'), 2);
 
-        $totalStokExpired = (int) $batches
+        $totalStokExpired = round((float) $batches
             ->filter(fn ($batch): bool => $batch->jumlah > 0 && $batch->sisa_hari <= 0)
-            ->sum('jumlah');
+            ->sum('jumlah'), 2);
 
         $riwayatMutasi = $obat->stokMutasi()
             ->with('user')

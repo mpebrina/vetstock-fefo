@@ -17,7 +17,6 @@
     <div class="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">Data Obat Hewan</h1>
-            <p class="mt-1 text-[13px] text-[#64748B] sm:text-[13.5px]">Kelola master data obat hewan lengkap dengan kategori, satuan, harga, dan stok minimum.</p>
         </div>
 
         <a
@@ -108,8 +107,8 @@
             <div class="divide-y divide-[#E2E8F0] md:hidden">
                 @foreach ($obatList as $obat)
                     @php
-                        $stokLayak = (int) ($obat->stok_layak_sum ?? 0);
-                        $stokExpired = (int) ($obat->stok_expired_sum ?? 0);
+                        $stokLayak = round((float) ($obat->stok_layak_sum ?? 0), 2);
+                        $stokExpired = round((float) ($obat->stok_expired_sum ?? 0), 2);
                     @endphp
                     <div class="space-y-3 p-4">
                         <div class="flex items-start justify-between gap-2">
@@ -149,11 +148,11 @@
                                 <p class="font-semibold text-[#0F172A]">Rp {{ number_format((float) $obat->harga, 0, ',', '.') }}</p>
                             </div>
                             <div class="text-right">
-                                <p class="text-[10.5px] text-[#64748B]">Stok Layak (Min {{ $obat->stok_minimum }})</p>
+                                <p class="text-[10.5px] text-[#64748B]">Stok Layak (Min @qty($obat->stok_minimum))</p>
                                 <p class="font-semibold text-[#0F172A]">
-                                    {{ number_format($stokLayak, 0, ',', '.') }} {{ $obat->satuan?->nama }}
+                                    @qty($stokLayak) {{ $obat->satuan?->nama }}
                                     @if ($stokExpired > 0)
-                                        <span class="font-normal text-red-600">({{ $stokExpired }} exp)</span>
+                                        <span class="font-normal text-red-600">(@qty($stokExpired) exp)</span>
                                     @endif
                                 </p>
                             </div>
@@ -209,8 +208,8 @@
                     <tbody class="divide-y divide-[#E2E8F0]">
                         @foreach ($obatList as $obat)
                             @php
-                                $stokLayak = (int) ($obat->stok_layak_sum ?? 0);
-                                $stokExpired = (int) ($obat->stok_expired_sum ?? 0);
+                                $stokLayak = round((float) ($obat->stok_layak_sum ?? 0), 2);
+                                $stokExpired = round((float) ($obat->stok_expired_sum ?? 0), 2);
                             @endphp
                             <tr class="transition-colors hover:bg-[#F8FAFC]/80">
                                 <td class="px-6 py-3.5 font-mono text-[12.5px] font-medium text-[#475569]">
@@ -236,11 +235,11 @@
                                     Rp {{ number_format((float) $obat->harga, 0, ',', '.') }}
                                 </td>
                                 <td class="px-4 py-3.5 text-right">
-                                    <p class="font-semibold text-[#0F172A]">{{ number_format($stokLayak, 0, ',', '.') }}</p>
+                                    <p class="font-semibold text-[#0F172A]">@qty($stokLayak)</p>
                                     <p class="text-[11px] text-[#64748B]">
-                                        Min: {{ $obat->stok_minimum }}
+                                        Min: @qty($obat->stok_minimum)
                                         @if ($stokExpired > 0)
-                                            &middot; <span class="text-red-600">{{ $stokExpired }} exp</span>
+                                            &middot; <span class="text-red-600">@qty($stokExpired) exp</span>
                                         @endif
                                     </p>
                                 </td>

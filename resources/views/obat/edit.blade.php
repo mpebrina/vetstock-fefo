@@ -153,9 +153,9 @@
                             id="stok_minimum"
                             name="stok_minimum"
                             type="number"
-                            min="0"
-                            step="1"
-                            value="{{ old('stok_minimum', $obat->stok_minimum) }}"
+                            min="0.01"
+                            step="0.01"
+                            value="{{ old('stok_minimum', \App\Support\Qty::input($obat->stok_minimum)) }}"
                             required
                             @class([
                                 'block w-full rounded-xl border px-3.5 py-2.5 text-[13.5px] text-[#0F172A] transition-colors focus:bg-white focus:outline-none focus:ring-2',

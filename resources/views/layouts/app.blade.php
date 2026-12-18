@@ -20,6 +20,7 @@
             ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
             ->implode('');
         $badgeCount = $notifikasiCount ?? 0;
+        $unreadCount = $unreadNotifikasiCount ?? 0;
         $expiredCount = $notifExpiredCount ?? 0;
         $warningCount = $notifWarningCount ?? 0;
     @endphp
@@ -324,12 +325,12 @@
                                     </svg>
                                     <span class="truncate group-data-[collapsed=true]/sidebar:lg:hidden">Notifikasi</span>
                                 </span>
-                                @if ($badgeCount > 0)
+                                @if ($unreadCount > 0)
                                     <span
                                         data-testid="sidebar-notif-badge"
-                                        class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[10.5px] leading-none font-semibold text-white group-data-[collapsed=true]/sidebar:lg:absolute group-data-[collapsed=true]/sidebar:lg:-top-1 group-data-[collapsed=true]/sidebar:lg:-right-1 group-data-[collapsed=true]/sidebar:lg:h-4.5 group-data-[collapsed=true]/sidebar:lg:min-w-4.5 group-data-[collapsed=true]/sidebar:lg:px-1 group-data-[collapsed=true]/sidebar:lg:text-[10px] group-data-[collapsed=true]/sidebar:lg:ring-2 group-data-[collapsed=true]/sidebar:lg:ring-white"
+                                        class="js-notif-badge inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-red-200 bg-red-50 px-1.5 text-[10.5px] leading-none font-semibold text-red-700 group-data-[collapsed=true]/sidebar:lg:absolute group-data-[collapsed=true]/sidebar:lg:-top-1 group-data-[collapsed=true]/sidebar:lg:-right-1 group-data-[collapsed=true]/sidebar:lg:h-4.5 group-data-[collapsed=true]/sidebar:lg:min-w-4.5 group-data-[collapsed=true]/sidebar:lg:border-red-600 group-data-[collapsed=true]/sidebar:lg:bg-red-600 group-data-[collapsed=true]/sidebar:lg:px-1 group-data-[collapsed=true]/sidebar:lg:text-[10px] group-data-[collapsed=true]/sidebar:lg:text-white group-data-[collapsed=true]/sidebar:lg:ring-2 group-data-[collapsed=true]/sidebar:lg:ring-white"
                                     >
-                                        {{ $badgeCount > 99 ? '99+' : $badgeCount }}
+                                        {{ $unreadCount > 99 ? '99+' : $unreadCount }}
                                     </span>
                                 @endif
                             </a>
@@ -479,25 +480,63 @@
                         PT Royal Purple Indonesia
                     </span>
 
-                    <a
-                        href="{{ route('notifikasi.index') }}"
-                        title="Notifikasi Kedaluwarsa: {{ $expiredCount }} Expired, {{ $warningCount }} Hampir Kedaluwarsa"
-                        aria-label="Notifikasi Kedaluwarsa ({{ $badgeCount }} peringatan)"
-                        class="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#DDD6FE] hover:bg-[#F5F3FF] hover:text-[#6D28D9]"
-                    >
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-                        </svg>
-                        @if ($badgeCount > 0)
+                    {{-- Interactive Real-Time Activity Bell Dropdown (8 Mutasi Terbaru, Polling 15s) --}}
+                    <div class="relative" id="activity-dropdown-wrapper">
+                        <button
+                            type="button"
+                            id="activity-bell-btn"
+                            data-activity-url="{{ route('aktivitas.terbaru') }}"
+                            data-user-id="{{ $currentUser?->id ?? 0 }}"
+                            title="Aktivitas Real-Time"
+                            aria-label="Aktivitas Real-Time"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            class="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#475569] transition-colors hover:border-[#DDD6FE] hover:bg-[#F5F3FF] hover:text-[#6D28D9]"
+                        >
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                            </svg>
                             <span
-                                data-testid="header-notif-badge"
-                                class="absolute -top-0.5 -right-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-white"
-                            >
-                                {{ $badgeCount > 99 ? '99+' : $badgeCount }}
-                            </span>
-                        @endif
-                    </a>
+                                id="activity-bell-badge"
+                                data-testid="activity-bell-badge"
+                                class="hidden absolute -top-0.5 -right-0.5 inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-white"
+                            ></span>
+                        </button>
+
+                        <div
+                            id="activity-dropdown-panel"
+                            role="menu"
+                            aria-label="Aktivitas Mutasi Real-Time"
+                            class="absolute right-0 z-40 mt-2 hidden w-[calc(100vw-2rem)] max-w-sm overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white sm:w-96"
+                        >
+                            <div class="flex items-center justify-between border-b border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                                    <p class="text-[13px] font-semibold text-[#0F172A]">Aktivitas Real-Time</p>
+                                </div>
+                                <span class="text-[11px] text-[#64748B]">Update tiap 15 dtk</span>
+                            </div>
+
+                            <div id="activity-list" class="max-h-96 divide-y divide-[#E2E8F0] overflow-y-auto">
+                                <div class="px-4 py-8 text-center text-[12.5px] text-[#64748B]">
+                                    Memuat aktivitas terbaru...
+                                </div>
+                            </div>
+
+                            <div class="border-t border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-center">
+                                <a
+                                    href="{{ route('mutasi.index') }}"
+                                    class="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#6D28D9] hover:underline"
+                                >
+                                    <span>Lihat Semua Riwayat Mutasi</span>
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m9 18 6-6-6-6" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -589,12 +628,188 @@
                 document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
             }
 
+            const activityWrapper = document.getElementById('activity-dropdown-wrapper');
+            const activityBtn = document.getElementById('activity-bell-btn');
+            const activityPanel = document.getElementById('activity-dropdown-panel');
+            const activityBadge = document.getElementById('activity-bell-badge');
+            const activityList = document.getElementById('activity-list');
+
+            const activitySeenKey = `vetstock_last_seen_mutasi_id_${activityBtn?.dataset.userId || '0'}`;
+            let latestActivityId = 0;
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text ?? '';
+                return div.innerHTML;
+            }
+
+            function formatQty(value) {
+                const rounded = Math.round((Number(value || 0) + Number.EPSILON) * 100) / 100;
+                const normalized = Object.is(rounded, -0) ? 0 : rounded;
+                const parts = normalized.toFixed(2).split('.');
+                const intPart = Number(parts[0]).toLocaleString('en-US');
+                const decPart = parts[1].replace(/0+$/, '');
+                return decPart ? `${intPart}.${decPart}` : intPart;
+            }
+
+            function getLastSeenActivityId() {
+                try {
+                    return parseInt(localStorage.getItem(activitySeenKey) || '0', 10) || 0;
+                } catch (e) {
+                    return 0;
+                }
+            }
+
+            function saveLastSeenActivityId(id) {
+                try {
+                    localStorage.setItem(activitySeenKey, String(id));
+                } catch (e) {
+                    // Ignore storage errors in restricted browsing modes.
+                }
+            }
+
+            function updateActivityBadge(unseenCount) {
+                if (!activityBadge) {
+                    return;
+                }
+
+                if (unseenCount > 0) {
+                    activityBadge.textContent = unseenCount > 99 ? '99+' : String(unseenCount);
+                    activityBadge.classList.remove('hidden');
+                } else {
+                    activityBadge.textContent = '';
+                    activityBadge.classList.add('hidden');
+                }
+            }
+
+            function renderActivities(items) {
+                if (!activityList) {
+                    return;
+                }
+
+                if (!items || items.length === 0) {
+                    activityList.innerHTML = `
+                        <div class="px-4 py-8 text-center">
+                            <p class="text-[13px] font-medium text-[#334155]">Belum ada aktivitas</p>
+                            <p class="mt-1 text-[11.5px] text-[#64748B]">Transaksi stok masuk &amp; keluar akan tampil otomatis di sini.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                activityList.innerHTML = items.map(function (item) {
+                    const isMasuk = item.tipe === 'masuk';
+                    const dotClass = isMasuk
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]';
+                    const badgeClass = isMasuk
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-[#DDD6FE] bg-[#F5F3FF] text-[#5B21B6]';
+                    const sign = isMasuk ? '+' : '-';
+                    const iconSvg = isMasuk
+                        ? '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'
+                        : '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>';
+                    const href = item.obat?.url ? escapeHtml(item.obat.url) : '#';
+
+                    return `
+                        <a href="${href}" class="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F8FAFC]">
+                            <div class="flex min-w-0 items-start gap-2.5">
+                                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${dotClass}">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconSvg}</svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <p class="truncate text-[13px] font-medium text-[#0F172A]">${escapeHtml(item.obat?.nama_obat)}</p>
+                                    <p class="truncate text-[11.5px] text-[#64748B]">
+                                        ${escapeHtml(item.user?.name)} &middot; <span class="font-mono">${escapeHtml(item.nomor_batch)}</span>
+                                    </p>
+                                    <p class="mt-0.5 text-[11px] text-[#94A3B8]">${escapeHtml(item.waktu_relatif)}</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${badgeClass}">
+                                ${sign}${formatQty(item.jumlah)} ${escapeHtml(item.obat?.satuan)}
+                            </span>
+                        </a>
+                    `;
+                }).join('');
+            }
+
+            async function fetchAktivitasTerbaru() {
+                const url = activityBtn?.dataset.activityUrl;
+                if (!url) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(url, {
+                        headers: { 'Accept': 'application/json' },
+                    });
+
+                    if (!response.ok) {
+                        return;
+                    }
+
+                    const data = await response.json();
+                    const items = Array.isArray(data.items) ? data.items : [];
+                    latestActivityId = Number(data.latest_id || 0);
+
+                    renderActivities(items);
+
+                    const isOpen = activityPanel && !activityPanel.classList.contains('hidden');
+
+                    if (isOpen) {
+                        if (latestActivityId > 0) {
+                            saveLastSeenActivityId(latestActivityId);
+                        }
+                        updateActivityBadge(0);
+                    } else {
+                        const lastSeenId = getLastSeenActivityId();
+                        const unseenCount = items.filter(function (item) {
+                            return Number(item.id) > lastSeenId;
+                        }).length;
+                        updateActivityBadge(unseenCount);
+                    }
+                } catch (e) {
+                    // Ignore transient polling failures and retry on next interval.
+                }
+            }
+
+            function closeActivityDropdown() {
+                activityPanel?.classList.add('hidden');
+                activityBtn?.setAttribute('aria-expanded', 'false');
+            }
+
+            activityBtn?.addEventListener('click', function (event) {
+                event.stopPropagation();
+                const willOpen = activityPanel?.classList.contains('hidden');
+                activityPanel?.classList.toggle('hidden', !willOpen);
+                activityBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+
+                if (willOpen) {
+                    if (latestActivityId > 0) {
+                        saveLastSeenActivityId(latestActivityId);
+                    }
+                    updateActivityBadge(0);
+                }
+            });
+
+            document.addEventListener('click', function (event) {
+                if (activityWrapper && !activityWrapper.contains(event.target)) {
+                    closeActivityDropdown();
+                }
+            });
+
+            if (activityBtn) {
+                fetchAktivitasTerbaru();
+                setInterval(fetchAktivitasTerbaru, 15000);
+            }
+
             openBtn?.addEventListener('click', openMobileSidebar);
             closeBtn?.addEventListener('click', closeMobileSidebar);
             backdrop?.addEventListener('click', closeMobileSidebar);
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') {
                     closeMobileSidebar();
+                    closeActivityDropdown();
                 }
             });
         })();

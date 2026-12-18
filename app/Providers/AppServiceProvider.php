@@ -2,8 +2,9 @@
 
 namespace App\Providers;
 
-use App\Models\StokObat;
+use App\Services\NotificationService;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\View as ViewContract;
@@ -25,37 +26,19 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::defaultView('components.pagination');
 
+        Blade::directive('qty', fn (string $expression): string => "<?php echo \App\Support\Qty::format({$expression}); ?>");
+
         View::composer(['layouts.app', 'dashboard'], function (ViewContract $view): void {
             $request = request();
 
-            /** @var array{notifExpiredCount: int, notifWarningCount: int, notifikasiCount: int}|null $counts */
-            $counts = $request->attributes->get('vetstock_notif_counts');
+            $data = $request->attributes->get('vetstock_notif_data');
 
-            if ($counts === null) {
-                $today = now()->toDateString();
-                $warningLimit = now()->addDays(30)->toDateString();
-
-                $notifExpiredCount = StokObat::query()
-                    ->aktif()
-                    ->whereDate('tanggal_expired', '<=', $today)
-                    ->count();
-
-                $notifWarningCount = StokObat::query()
-                    ->aktif()
-                    ->whereDate('tanggal_expired', '>', $today)
-                    ->whereDate('tanggal_expired', '<=', $warningLimit)
-                    ->count();
-
-                $counts = [
-                    'notifExpiredCount' => $notifExpiredCount,
-                    'notifWarningCount' => $notifWarningCount,
-                    'notifikasiCount' => $notifExpiredCount + $notifWarningCount,
-                ];
-
-                $request->attributes->set('vetstock_notif_counts', $counts);
+            if ($data === null) {
+                $data = app(NotificationService::class)->getSummaryForUser($request->user());
+                $request->attributes->set('vetstock_notif_data', $data);
             }
 
-            $view->with($counts);
+            $view->with($data);
         });
     }
 }

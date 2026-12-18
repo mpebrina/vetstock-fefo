@@ -28,7 +28,7 @@ class StokObat extends Model
     protected function casts(): array
     {
         return [
-            'jumlah' => 'integer',
+            'jumlah' => 'float',
             'tanggal_masuk' => 'date',
             'tanggal_expired' => 'date',
         ];
@@ -52,6 +52,16 @@ class StokObat extends Model
     public function stokMutasi(): HasMany
     {
         return $this->hasMany(StokMutasi::class, 'stok_obat_id');
+    }
+
+    /**
+     * Catatan pembacaan notifikasi untuk batch stok ini.
+     *
+     * @return HasMany<NotificationRead, $this>
+     */
+    public function notificationReads(): HasMany
+    {
+        return $this->hasMany(NotificationRead::class, 'stok_obat_id');
     }
 
     /**

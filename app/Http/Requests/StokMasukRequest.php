@@ -26,7 +26,7 @@ class StokMasukRequest extends FormRequest
             'nomor_batch' => ['required', 'string', 'max:100'],
             'tanggal_masuk' => ['nullable', 'date'],
             'tanggal_expired' => ['required', 'date', 'after:today'],
-            'jumlah' => ['required', 'integer', 'min:1'],
+            'jumlah' => ['required', 'numeric', 'min:0.01'],
             'keterangan' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -48,8 +48,8 @@ class StokMasukRequest extends FormRequest
             'tanggal_expired.date' => 'Format tanggal kedaluwarsa tidak valid.',
             'tanggal_expired.after' => 'Tanggal kedaluwarsa harus lebih dari hari ini.',
             'jumlah.required' => 'Jumlah masuk wajib diisi.',
-            'jumlah.integer' => 'Jumlah masuk harus berupa bilangan bulat.',
-            'jumlah.min' => 'Jumlah masuk minimal 1.',
+            'jumlah.numeric' => 'Jumlah masuk harus berupa angka.',
+            'jumlah.min' => 'Jumlah masuk minimal 0.01.',
             'keterangan.max' => 'Keterangan maksimal 500 karakter.',
         ];
     }

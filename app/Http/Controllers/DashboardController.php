@@ -19,14 +19,14 @@ class DashboardController extends Controller
 
         $totalJenisObat = Obat::query()->count();
 
-        $totalStokTersedia = (int) StokObat::query()
+        $totalStokTersedia = round((float) StokObat::query()
             ->layakPakai()
-            ->sum('jumlah');
+            ->sum('jumlah'), 2);
 
-        $totalStokExpired = (int) StokObat::query()
+        $totalStokExpired = round((float) StokObat::query()
             ->aktif()
             ->whereDate('tanggal_expired', '<=', $today)
-            ->sum('jumlah');
+            ->sum('jumlah'), 2);
 
         $batchWarningCount = StokObat::query()
             ->aktif()
@@ -34,11 +34,11 @@ class DashboardController extends Controller
             ->whereDate('tanggal_expired', '<=', $warningLimit)
             ->count();
 
-        $batchWarningQty = (int) StokObat::query()
+        $batchWarningQty = round((float) StokObat::query()
             ->aktif()
             ->whereDate('tanggal_expired', '>', $today)
             ->whereDate('tanggal_expired', '<=', $warningLimit)
-            ->sum('jumlah');
+            ->sum('jumlah'), 2);
 
         $batchExpiredCount = StokObat::query()
             ->aktif()
@@ -59,8 +59,8 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        $totalMutasiMasuk = (int) StokMutasi::query()->where('tipe', 'masuk')->sum('jumlah');
-        $totalMutasiKeluar = (int) StokMutasi::query()->where('tipe', 'keluar')->sum('jumlah');
+        $totalMutasiMasuk = round((float) StokMutasi::query()->where('tipe', 'masuk')->sum('jumlah'), 2);
+        $totalMutasiKeluar = round((float) StokMutasi::query()->where('tipe', 'keluar')->sum('jumlah'), 2);
 
         $startMonth = now()->startOfMonth()->subMonths(5);
         $mutasiPeriode = StokMutasi::query()
@@ -82,12 +82,12 @@ class DashboardController extends Controller
             $ym = $bulan->format('Y-m');
 
             $chartLabels[] = $bulanMap[(int) $bulan->format('n')].' '.$bulan->format('Y');
-            $chartMasuk[] = (int) $mutasiPeriode
+            $chartMasuk[] = round((float) $mutasiPeriode
                 ->filter(fn (StokMutasi $m): bool => $m->tipe === 'masuk' && $m->tanggal->format('Y-m') === $ym)
-                ->sum('jumlah');
-            $chartKeluar[] = (int) $mutasiPeriode
+                ->sum('jumlah'), 2);
+            $chartKeluar[] = round((float) $mutasiPeriode
                 ->filter(fn (StokMutasi $m): bool => $m->tipe === 'keluar' && $m->tanggal->format('Y-m') === $ym)
-                ->sum('jumlah');
+                ->sum('jumlah'), 2);
         }
 
         return view('dashboard', [

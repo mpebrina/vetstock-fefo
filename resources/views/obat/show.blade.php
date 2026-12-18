@@ -54,13 +54,13 @@
 
         <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:rounded-3xl sm:p-5">
             <p class="text-[11.5px] font-medium text-[#64748B] sm:text-[12px]">Stok Layak Pakai</p>
-            <p class="mt-2 text-lg font-semibold text-emerald-700 sm:text-xl">{{ number_format($totalStokLayak, 0, ',', '.') }} {{ $obat->satuan?->nama }}</p>
-            <p class="mt-1 text-[11.5px] text-[#64748B] sm:text-[12px]">Min: {{ $obat->stok_minimum }} {{ $obat->satuan?->nama }}</p>
+            <p class="mt-2 text-lg font-semibold text-emerald-700 sm:text-xl">@qty($totalStokLayak) {{ $obat->satuan?->nama }}</p>
+            <p class="mt-1 text-[11.5px] text-[#64748B] sm:text-[12px]">Min: @qty($obat->stok_minimum) {{ $obat->satuan?->nama }}</p>
         </div>
 
         <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:rounded-3xl sm:p-5">
             <p class="text-[11.5px] font-medium text-[#64748B] sm:text-[12px]">Stok Expired</p>
-            <p class="mt-2 text-lg font-semibold text-red-600 sm:text-xl">{{ number_format($totalStokExpired, 0, ',', '.') }} {{ $obat->satuan?->nama }}</p>
+            <p class="mt-2 text-lg font-semibold text-red-600 sm:text-xl">@qty($totalStokExpired) {{ $obat->satuan?->nama }}</p>
             <p class="mt-1 text-[11.5px] text-[#64748B] sm:text-[12px]">Tidak layak FEFO</p>
         </div>
 
@@ -110,7 +110,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="text-[10.5px] text-[#64748B]">Jumlah</p>
-                                <p class="font-semibold text-[#0F172A]">{{ number_format($batch->jumlah, 0, ',', '.') }} {{ $obat->satuan?->nama }}</p>
+                                <p class="font-semibold text-[#0F172A]">@qty($batch->jumlah) {{ $obat->satuan?->nama }}</p>
                             </div>
                             <div>
                                 <p class="text-[10.5px] text-[#64748B]">Expired</p>
@@ -164,7 +164,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 text-right font-semibold text-[#0F172A]">
-                                    {{ number_format($batch->jumlah, 0, ',', '.') }} {{ $obat->satuan?->nama }}
+                                    @qty($batch->jumlah) {{ $obat->satuan?->nama }}
                                 </td>
                                 <td class="px-6 py-3.5 text-center">
                                     @if ($batch->jumlah <= 0)
@@ -209,7 +209,7 @@
                                 @endif
                                 <span class="font-mono text-[12px] text-[#334155]">{{ $mutasi->nomor_batch }}</span>
                             </div>
-                            <span class="font-semibold text-[#0F172A]">{{ number_format($mutasi->jumlah, 0, ',', '.') }} {{ $obat->satuan?->nama }}</span>
+                            <span class="font-semibold text-[#0F172A]">@qty($mutasi->jumlah) {{ $obat->satuan?->nama }}</span>
                         </div>
                         @if ($mutasi->keterangan)
                             <p class="text-[#475569]">{{ $mutasi->keterangan }}</p>
@@ -244,7 +244,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 font-mono text-[12.5px] text-[#334155]">{{ $mutasi->nomor_batch }}</td>
-                                <td class="px-4 py-3 text-right font-medium text-[#0F172A]">{{ number_format($mutasi->jumlah, 0, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right font-medium text-[#0F172A]">@qty($mutasi->jumlah)</td>
                                 <td class="px-4 py-3 text-[#475569]">{{ $mutasi->keterangan ?: '—' }}</td>
                                 <td class="px-6 py-3 text-[#64748B]">{{ $mutasi->user?->name ?? '-' }}</td>
                             </tr>

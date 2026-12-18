@@ -157,8 +157,8 @@
                             id="stok_minimum"
                             name="stok_minimum"
                             type="number"
-                            min="0"
-                            step="1"
+                            min="0.01"
+                            step="0.01"
                             value="{{ old('stok_minimum', 10) }}"
                             required
                             @class([

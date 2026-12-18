@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'obat_id',
     'stok_obat_id',
+    'kode_referensi',
     'tipe',
     'jumlah',
     'nomor_batch',
@@ -29,7 +30,7 @@ class StokMutasi extends Model
     protected function casts(): array
     {
         return [
-            'jumlah' => 'integer',
+            'jumlah' => 'float',
             'tanggal_expired' => 'date',
             'tanggal' => 'date',
         ];

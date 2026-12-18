@@ -55,7 +55,7 @@
                         </div>
                         <div class="flex items-center justify-between text-[#475569]">
                             <span>{{ $obat->kategori?->nama }} &middot; Rp {{ number_format((float) $obat->harga, 0, ',', '.') }}</span>
-                            <span class="font-semibold text-[#0F172A]">Stok: {{ number_format((int) ($obat->stok_layak_sum ?? 0), 0, ',', '.') }}</span>
+                            <span class="font-semibold text-[#0F172A]">Stok: @qty($obat->stok_layak_sum ?? 0)</span>
                         </div>
                     </div>
                 @endforeach
@@ -82,7 +82,7 @@
                                 </td>
                                 <td class="px-4 py-3.5 text-[#475569]">{{ $obat->kategori?->nama }}</td>
                                 <td class="px-4 py-3.5 text-right text-[#0F172A]">Rp {{ number_format((float) $obat->harga, 0, ',', '.') }}</td>
-                                <td class="px-6 py-3.5 text-right font-medium text-[#0F172A]">{{ number_format((int) ($obat->stok_layak_sum ?? 0), 0, ',', '.') }}</td>
+                                <td class="px-6 py-3.5 text-right font-medium text-[#0F172A]">@qty($obat->stok_layak_sum ?? 0)</td>
                             </tr>
                         @endforeach
                     </tbody>

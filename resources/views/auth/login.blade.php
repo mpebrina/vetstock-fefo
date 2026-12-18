@@ -19,17 +19,12 @@
                     </svg>
                 </div>
                 <h1 class="text-xl font-semibold tracking-tight text-[#0F172A]">VetStock</h1>
-                <p class="mt-1 text-[13px] text-[#64748B]">Sistem Informasi Persediaan Obat Hewan (FEFO)</p>
             </div>
 
             {{-- Soft-Rounded Flat Card (24px radius, 1px solid #E2E8F0) --}}
             <div class="rounded-3xl border border-[#E2E8F0] bg-white p-6 sm:p-8">
-                <div class="mb-6">
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] px-3 py-1 text-[11px] font-medium text-[#6D28D9]">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#6D28D9]"></span>
-                        PT Royal Purple Indonesia
-                    </span>
-                    <h2 class="mt-3 text-lg font-semibold tracking-tight text-[#0F172A]">Selamat Datang Kembali</h2>
+                <div class="mb-6 text-center">
+                    <h2 class="text-lg font-semibold tracking-tight text-[#0F172A]">Selamat Datang Kembali</h2>
                     <p class="mt-1 text-[13px] text-[#64748B]">Masuk dengan akun Anda untuk mengelola stok obat hewan.</p>
                 </div>
 

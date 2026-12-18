@@ -23,7 +23,7 @@ class StokKeluarRequest extends FormRequest
     {
         return [
             'obat_id' => ['required', 'integer', 'exists:obat,id'],
-            'jumlah' => ['required', 'integer', 'min:1'],
+            'jumlah' => ['required', 'numeric', 'min:0.01'],
             'keterangan' => ['nullable', 'string', 'max:500'],
         ];
     }
@@ -39,8 +39,8 @@ class StokKeluarRequest extends FormRequest
             'obat_id.required' => 'Obat hewan wajib dipilih.',
             'obat_id.exists' => 'Obat yang dipilih tidak ditemukan.',
             'jumlah.required' => 'Jumlah keluar wajib diisi.',
-            'jumlah.integer' => 'Jumlah keluar harus berupa bilangan bulat.',
-            'jumlah.min' => 'Jumlah keluar minimal 1.',
+            'jumlah.numeric' => 'Jumlah keluar harus berupa angka.',
+            'jumlah.min' => 'Jumlah keluar minimal 0.01.',
             'keterangan.max' => 'Keterangan maksimal 500 karakter.',
         ];
     }

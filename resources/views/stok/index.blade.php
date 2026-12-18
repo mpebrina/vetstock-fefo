@@ -17,7 +17,6 @@
     <div class="mb-5 flex flex-col gap-3.5 sm:mb-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
             <h1 class="text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">Stok Obat per Batch</h1>
-            <p class="mt-1 text-[13px] text-[#64748B] sm:text-[13.5px]">Kelola penerimaan stok masuk dan pengeluaran obat otomatis berbasis prioritas FEFO.</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
@@ -67,13 +66,13 @@
 
         <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:rounded-3xl sm:p-5">
             <p class="text-[12px] font-medium text-[#64748B]">Total Stok Layak Pakai</p>
-            <p class="mt-2 text-2xl font-semibold text-emerald-700">{{ number_format($totalStokLayak, 0, ',', '.') }}</p>
+            <p class="mt-2 text-2xl font-semibold text-emerald-700">@qty($totalStokLayak)</p>
             <p class="mt-1 text-[11.5px] text-[#64748B]">Tersedia untuk pengeluaran FEFO</p>
         </div>
 
         <div class="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:rounded-3xl sm:p-5">
             <p class="text-[12px] font-medium text-[#64748B]">Total Stok Expired</p>
-            <p class="mt-2 text-2xl font-semibold text-red-600">{{ number_format($totalStokExpired, 0, ',', '.') }}</p>
+            <p class="mt-2 text-2xl font-semibold text-red-600">@qty($totalStokExpired)</p>
             <p class="mt-1 text-[11.5px] text-[#64748B]">Otomatis dilewati saat stok keluar</p>
         </div>
     </div>
@@ -183,7 +182,7 @@
                             </div>
                             <div class="text-right">
                                 <p class="text-[10.5px] text-[#64748B]">Saldo Batch</p>
-                                <p class="font-semibold text-[#0F172A]">{{ number_format($batch->jumlah, 0, ',', '.') }} {{ $batch->obat->satuan?->nama }}</p>
+                                <p class="font-semibold text-[#0F172A]">@qty($batch->jumlah) {{ $batch->obat->satuan?->nama }}</p>
                             </div>
                             <div>
                                 <p class="text-[10.5px] text-[#64748B]">Expired</p>
@@ -248,7 +247,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3.5 text-right font-semibold text-[#0F172A]">
-                                    {{ number_format($batch->jumlah, 0, ',', '.') }}
+                                    @qty($batch->jumlah)
                                     <span class="font-normal text-[#64748B]">{{ $batch->obat->satuan?->nama }}</span>
                                 </td>
                                 <td class="px-6 py-3.5 text-center">
