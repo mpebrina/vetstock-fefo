@@ -15,7 +15,7 @@ class DashboardAndMasterDataTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_displays_kpi_summary_early_warning_fefo_and_recent_mutations(): void
+    public function test_dashboard_displays_kpi_summary_and_recent_mutations_without_early_warning_table_or_header_actions(): void
     {
         $user = User::factory()->create(['is_active' => true]);
         $kategori = KategoriObat::create(['nama' => 'Antiparasit']);
@@ -30,7 +30,7 @@ class DashboardAndMasterDataTest extends TestCase
             'stok_minimum' => 20,
         ]);
 
-        $batchExpired = StokObat::create([
+        StokObat::create([
             'obat_id' => $obat->id,
             'nomor_batch' => 'AC-EXP',
             'jumlah' => 15,
@@ -38,7 +38,7 @@ class DashboardAndMasterDataTest extends TestCase
             'tanggal_expired' => now()->subDays(10)->toDateString(),
         ]);
 
-        $batchWarnOld = StokObat::create([
+        StokObat::create([
             'obat_id' => $obat->id,
             'nomor_batch' => 'AC-WARN-1',
             'jumlah' => 20,
@@ -46,7 +46,7 @@ class DashboardAndMasterDataTest extends TestCase
             'tanggal_expired' => now()->addDays(10)->toDateString(),
         ]);
 
-        $batchWarnNew = StokObat::create([
+        StokObat::create([
             'obat_id' => $obat->id,
             'nomor_batch' => 'AC-WARN-2',
             'jumlah' => 25,
@@ -62,31 +62,40 @@ class DashboardAndMasterDataTest extends TestCase
             'tanggal_expired' => now()->addDays(120)->toDateString(),
         ]);
 
-        StokMutasi::create([
-            'obat_id' => $obat->id,
-            'stok_obat_id' => $batchAman->id,
-            'tipe' => 'masuk',
-            'jumlah' => 50,
-            'nomor_batch' => $batchAman->nomor_batch,
-            'tanggal_expired' => $batchAman->tanggal_expired->toDateString(),
-            'keterangan' => 'Stok masuk uji dashboard',
-            'user_id' => $user->id,
-            'tanggal' => now()->toDateString(),
-        ]);
+        for ($i = 1; $i <= 6; $i++) {
+            StokMutasi::create([
+                'obat_id' => $obat->id,
+                'stok_obat_id' => $batchAman->id,
+                'tipe' => 'masuk',
+                'jumlah' => 10,
+                'nomor_batch' => $i === 6 ? $batchAman->nomor_batch : "AC-HIST-{$i}",
+                'tanggal_expired' => $batchAman->tanggal_expired->toDateString(),
+                'keterangan' => "Stok masuk uji dashboard #{$i}",
+                'user_id' => $user->id,
+                'tanggal' => now()->subDays(6 - $i)->toDateString(),
+            ]);
+        }
 
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertOk()
             ->assertViewHas('totalJenisObat', 1)
-            ->assertViewHas('totalStokTersedia', 95)
+            ->assertViewHas('totalStokTersedia', 95.0)
             ->assertViewHas('batchWarningCount', 2)
             ->assertViewHas('batchExpiredCount', 1)
-            ->assertSeeInOrder([$batchExpired->nomor_batch, $batchWarnOld->nomor_batch, $batchWarnNew->nomor_batch, $batchAman->nomor_batch])
-            ->assertSee('Expired')
-            ->assertSee('Warning')
-            ->assertSee('Aman')
+            ->assertViewHas('recentMutasi', fn ($mutasi): bool => $mutasi->count() === 5)
+            ->assertSee('Total Jenis Obat')
+            ->assertSee('Total Stok Tersedia')
+            ->assertSee('Batch Warning')
+            ->assertSee('Batch Expired')
+            ->assertSee('Statistik Stok Masuk &amp; Keluar (6 Bulan)', false)
             ->assertSee('Mutasi Stok Terbaru')
-            ->assertSee('Batch AC-SAFE');
+            ->assertSee('Batch AC-SAFE')
+            ->assertDontSee('Batch AC-HIST-1')
+            ->assertDontSee('Tambah Obat')
+            ->assertDontSee('Transaksi Stok')
+            ->assertDontSee('Peringatan Dini Kedaluwarsa')
+            ->assertDontSee('Monitoring Lengkap');
     }
 
     public function test_kategori_obat_full_crud_search_pagination_and_delete_guard(): void

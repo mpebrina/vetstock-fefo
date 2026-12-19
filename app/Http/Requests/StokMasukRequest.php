@@ -23,7 +23,7 @@ class StokMasukRequest extends FormRequest
     {
         return [
             'obat_id' => ['required', 'integer', 'exists:obat,id'],
-            'nomor_batch' => ['required', 'string', 'max:100'],
+            'nomor_batch' => ['nullable', 'string', 'max:100'],
             'tanggal_masuk' => ['nullable', 'date'],
             'tanggal_expired' => ['required', 'date', 'after:today'],
             'jumlah' => ['required', 'numeric', 'min:0.01'],
@@ -41,7 +41,6 @@ class StokMasukRequest extends FormRequest
         return [
             'obat_id.required' => 'Obat hewan wajib dipilih.',
             'obat_id.exists' => 'Obat yang dipilih tidak ditemukan.',
-            'nomor_batch.required' => 'Nomor batch wajib diisi.',
             'nomor_batch.max' => 'Nomor batch maksimal 100 karakter.',
             'tanggal_masuk.date' => 'Format tanggal masuk tidak valid.',
             'tanggal_expired.required' => 'Tanggal kedaluwarsa wajib diisi.',

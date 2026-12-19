@@ -18,7 +18,7 @@ class FefoService
      */
     public function catatStokMasuk(
         int $obatId,
-        string $nomorBatch,
+        ?string $nomorBatch,
         float $jumlah,
         string $tanggalExpired,
         int $userId,
@@ -34,11 +34,14 @@ class FefoService
         }
 
         $tanggal = $tanggalMasuk ?? now()->toDateString();
+        $batchInput = trim((string) ($nomorBatch ?? ''));
 
-        return DB::transaction(function () use ($obatId, $nomorBatch, $jumlah, $tanggalExpired, $userId, $keterangan, $tanggal): array {
+        return DB::transaction(function () use ($obatId, $batchInput, $jumlah, $tanggalExpired, $userId, $keterangan, $tanggal): array {
+            $resolvedBatch = $batchInput !== '' ? $batchInput : $this->generateNomorBatchOtomatis();
+
             $stokObat = StokObat::create([
                 'obat_id' => $obatId,
-                'nomor_batch' => $nomorBatch,
+                'nomor_batch' => $resolvedBatch,
                 'jumlah' => $jumlah,
                 'tanggal_masuk' => $tanggal,
                 'tanggal_expired' => $tanggalExpired,
@@ -49,7 +52,7 @@ class FefoService
                 'stok_obat_id' => $stokObat->id,
                 'tipe' => 'masuk',
                 'jumlah' => $jumlah,
-                'nomor_batch' => $nomorBatch,
+                'nomor_batch' => $resolvedBatch,
                 'tanggal_expired' => $tanggalExpired,
                 'keterangan' => $keterangan,
                 'user_id' => $userId,
@@ -61,6 +64,38 @@ class FefoService
                 'stok_mutasi' => $stokMutasi,
             ];
         });
+    }
+
+    /**
+     * Generate nomor batch internal unik harian berformat AUTO-YYYYMMDD-XXX.
+     */
+    private function generateNomorBatchOtomatis(): string
+    {
+        $prefix = 'AUTO-'.now()->format('Ymd').'-';
+
+        $lastStokBatch = StokObat::query()
+            ->where('nomor_batch', 'like', "{$prefix}%")
+            ->orderByDesc('nomor_batch')
+            ->lockForUpdate()
+            ->value('nomor_batch');
+
+        $lastMutasiBatch = StokMutasi::query()
+            ->where('nomor_batch', 'like', "{$prefix}%")
+            ->orderByDesc('nomor_batch')
+            ->lockForUpdate()
+            ->value('nomor_batch');
+
+        $maxNumber = 0;
+        foreach ([$lastStokBatch, $lastMutasiBatch] as $candidate) {
+            if (is_string($candidate) && str_starts_with($candidate, $prefix)) {
+                $suffix = substr($candidate, strlen($prefix));
+                if (ctype_digit($suffix)) {
+                    $maxNumber = max($maxNumber, (int) $suffix);
+                }
+            }
+        }
+
+        return $prefix.str_pad((string) ($maxNumber + 1), 3, '0', STR_PAD_LEFT);
     }
 
     /**

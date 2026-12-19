@@ -93,7 +93,7 @@ class StokObatController extends Controller
 
         $result = $this->fefoService->catatStokMasuk(
             obatId: (int) $validated['obat_id'],
-            nomorBatch: $validated['nomor_batch'],
+            nomorBatch: $validated['nomor_batch'] ?? null,
             jumlah: $jumlah,
             tanggalExpired: $validated['tanggal_expired'],
             userId: (int) $request->user()->id,

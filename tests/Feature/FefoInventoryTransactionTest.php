@@ -76,6 +76,58 @@ class FefoInventoryTransactionTest extends TestCase
             ->assertSessionHasErrors('tanggal_expired');
     }
 
+    public function test_stok_masuk_without_nomor_batch_auto_generates_sequential_internal_batch_code(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $obat = $this->createSampleObat('OBT-AUTO', 'Vitamin Kucing');
+        $expiredDate = now()->addDays(90)->toDateString();
+
+        $expectedBatch1 = 'AUTO-'.now()->format('Ymd').'-001';
+        $expectedBatch2 = 'AUTO-'.now()->format('Ymd').'-002';
+
+        // Input pertama tanpa nomor_batch (kosong)
+        $this->actingAs($user)->post(route('stok.masuk.store'), [
+            'obat_id' => $obat->id,
+            'nomor_batch' => '',
+            'tanggal_expired' => $expiredDate,
+            'jumlah' => 12.5,
+            'keterangan' => 'Kemasan tanpa cetak nomor batch',
+        ])->assertRedirect(route('stok.index'))
+            ->assertSessionHas('success');
+
+        $batch1 = StokObat::where('nomor_batch', $expectedBatch1)->firstOrFail();
+        $this->assertSame(12.5, $batch1->jumlah);
+
+        $this->assertDatabaseHas('stok_mutasi', [
+            'obat_id' => $obat->id,
+            'stok_obat_id' => $batch1->id,
+            'tipe' => 'masuk',
+            'jumlah' => 12.5,
+            'nomor_batch' => $expectedBatch1,
+            'user_id' => $user->id,
+        ]);
+
+        // Input kedua tanpa field nomor_batch -> harus lanjut ke 002
+        $this->actingAs($user)->post(route('stok.masuk.store'), [
+            'obat_id' => $obat->id,
+            'tanggal_expired' => $expiredDate,
+            'jumlah' => 5,
+        ])->assertRedirect(route('stok.index'))
+            ->assertSessionHas('success');
+
+        $batch2 = StokObat::where('nomor_batch', $expectedBatch2)->firstOrFail();
+        $this->assertSame(5.0, $batch2->jumlah);
+
+        $this->assertDatabaseHas('stok_mutasi', [
+            'obat_id' => $obat->id,
+            'stok_obat_id' => $batch2->id,
+            'tipe' => 'masuk',
+            'jumlah' => 5,
+            'nomor_batch' => $expectedBatch2,
+            'user_id' => $user->id,
+        ]);
+    }
+
     public function test_fefo_skips_expired_respects_tie_breaker_splits_across_batches_and_preserves_zero_balance_batch(): void
     {
         $user = User::factory()->create(['is_active' => true]);

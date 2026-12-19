@@ -55,21 +55,23 @@
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                         <label for="nomor_batch" class="mb-1.5 block text-[13px] font-medium text-[#334155]">
-                            Nomor Batch <span class="text-red-500">*</span>
+                            Nomor Batch <span class="font-normal text-[#94A3B8]">(opsional)</span>
                         </label>
                         <input
                             id="nomor_batch"
                             name="nomor_batch"
                             type="text"
                             value="{{ old('nomor_batch') }}"
-                            required
-                            placeholder="Contoh: AC-2026-005"
+                            placeholder="Kosongkan jika tidak ada di kemasan (otomatis dibuat sistem)"
                             @class([
-                                'block w-full rounded-xl border px-3.5 py-2.5 font-mono text-[13.5px] text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:bg-white focus:outline-none focus:ring-2',
+                                'block w-full rounded-xl border px-3.5 py-2.5 font-mono text-[13.5px] text-[#0F172A] placeholder:font-sans placeholder:text-[#94A3B8] transition-colors focus:bg-white focus:outline-none focus:ring-2',
                                 'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/15' => $errors->has('nomor_batch'),
                                 'border-[#E2E8F0] bg-[#F8FAFC] hover:border-[#CBD5E1] focus:border-[#6D28D9] focus:ring-[#6D28D9]/15' => ! $errors->has('nomor_batch'),
                             ])
                         >
+                        <p class="mt-1.5 text-[11.5px] text-[#64748B]">
+                            Kosongkan jika tidak ada di kemasan (otomatis dibuat sistem).
+                        </p>
                         @error('nomor_batch')
                             <p class="mt-1.5 text-xs text-red-600">{{ $message }}</p>
                         @enderror

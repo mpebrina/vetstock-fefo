@@ -45,18 +45,11 @@ class DashboardController extends Controller
             ->whereDate('tanggal_expired', '<=', $today)
             ->count();
 
-        $earlyWarningBatches = StokObat::query()
-            ->with(['obat.kategori', 'obat.satuan'])
-            ->aktif()
-            ->urutanFefo()
-            ->limit(10)
-            ->get();
-
         $recentMutasi = StokMutasi::query()
             ->with(['obat.satuan', 'user'])
             ->orderByDesc('tanggal')
             ->orderByDesc('id')
-            ->limit(6)
+            ->limit(5)
             ->get();
 
         $totalMutasiMasuk = round((float) StokMutasi::query()->where('tipe', 'masuk')->sum('jumlah'), 2);
@@ -97,7 +90,6 @@ class DashboardController extends Controller
             'batchWarningCount' => $batchWarningCount,
             'batchWarningQty' => $batchWarningQty,
             'batchExpiredCount' => $batchExpiredCount,
-            'earlyWarningBatches' => $earlyWarningBatches,
             'recentMutasi' => $recentMutasi,
             'totalMutasiMasuk' => $totalMutasiMasuk,
             'totalMutasiKeluar' => $totalMutasiKeluar,
