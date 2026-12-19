@@ -24,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (app()->environment('production')) {
+    \Illuminate\Support\Facades\URL::forceScheme('https');
+}
         Paginator::defaultView('components.pagination');
 
         Blade::directive('qty', fn (string $expression): string => "<?php echo \App\Support\Qty::format({$expression}); ?>");
